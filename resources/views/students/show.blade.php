@@ -1,0 +1,9 @@
+@extends('layouts.app')
+@section('title',$student->full_name)
+@section('content')
+<div class="surface rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
+<div class="flex flex-wrap items-start justify-between gap-4"><div class="flex items-center gap-4">@if($student->photo_path)<img src="{{ asset('storage/'.$student->photo_path) }}" class="h-24 w-24 rounded-2xl object-cover" alt="Passport photo">@else<div class="grid h-24 w-24 place-items-center rounded-2xl bg-indigo-100 text-3xl font-black text-indigo-700">{{ strtoupper(substr($student->first_name,0,1).substr($student->last_name,0,1)) }}</div>@endif<div><h1 class="text-3xl font-black">{{ $student->full_name }}</h1><p class="mt-1 text-slate-500">{{ $student->registration_number }}</p></div></div>@if(auth()->user()->isAdmin())<a href="{{ route('students.edit',$student) }}" class="rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white">Edit record</a>@endif</div>
+<dl class="mt-8 grid gap-5 sm:grid-cols-2">@foreach(['Email'=>$student->email,'Phone'=>$student->phone,'Course'=>$student->course?->name,'Status'=>ucfirst($student->status),'Gender'=>ucfirst($student->gender ?? 'Not provided'),'Date of birth'=>$student->date_of_birth?->format('d M Y'),'Address'=>$student->address] as $label=>$value)<div><dt class="text-xs font-bold uppercase text-slate-500">{{ $label }}</dt><dd class="mt-1">{{ $value ?: '—' }}</dd></div>@endforeach</dl>
+@if(auth()->user()->isAdmin())<form method="POST" action="{{ route('students.destroy',$student) }}" class="mt-8" onsubmit="return confirm('Move this student to trash?')">@csrf @method('DELETE')<button class="rounded-lg border border-red-300 px-4 py-2 text-red-600">Delete student</button></form>@endif
+</div><a href="{{ route('students.index') }}" class="mt-5 inline-block text-indigo-600">← Back to students</a>
+@endsection
